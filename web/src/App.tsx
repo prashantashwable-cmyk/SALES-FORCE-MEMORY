@@ -4,6 +4,9 @@ import { Shell } from './components/layout';
 import { Empty, Loading, PageHeader } from './components/ui';
 import { LoginPage } from './pages/Login';
 import { DashboardPage } from './pages/Dashboard';
+import { CustomerDetailPage, CustomersPage, LeadDetailPage, LeadsPage, OpportunitiesPage, OpportunityDetailPage, TasksPage } from './pages/sales';
+import { QuotationDetailPage, QuotationEditorPage, QuotationsPage } from './pages/quotations';
+import { ApprovalDetailPage, ApprovalsPage } from './pages/approvals';
 
 function NotFound() {
   return <><PageHeader title="Page not found" /><Empty title="There is nothing at this address.">Check the link, or use the navigation on the left.</Empty></>;
@@ -26,6 +29,19 @@ export function App() {
     <Routes>
       <Route element={<Shell />}>
         <Route index element={<Home />} />
+        <Route path="tasks" element={<TasksPage />} />
+        <Route path="approvals" element={<ApprovalsPage />} />
+        <Route path="approvals/:id" element={<ApprovalDetailPage />} />
+        <Route path="leads" element={<LeadsPage />} />
+        <Route path="leads/:id" element={<LeadDetailPage />} />
+        <Route path="customers" element={<CustomersPage />} />
+        <Route path="customers/:id" element={<CustomerDetailPage />} />
+        <Route path="opportunities" element={<OpportunitiesPage />} />
+        <Route path="opportunities/:id" element={<OpportunityDetailPage />} />
+        <Route path="quotations" element={<QuotationsPage />} />
+        <Route path="quotations/new" element={<QuotationEditorPage />} />
+        <Route path="quotations/:id" element={<QuotationDetailPage />} />
+        <Route path="quotations/:id/edit" element={<QuotationEditorPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

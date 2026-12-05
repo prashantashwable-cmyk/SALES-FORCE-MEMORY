@@ -312,3 +312,11 @@ table.t tr:last-child td { border-bottom: 0; }
   .kpi { padding: 10px 12px; } .kpi .k-value { font-size: 20px; } .kpi .k-sub { display: none; }
   .toolbar .field { flex: 1 1 45%; }
 }
+.fav-on { color: #c98a00; fill: #f2a600; }
+.seg { display: inline-flex; } .seg .btn { border-radius: 0; margin-left: -1px; } .seg .btn:first-child { border-radius: 8px 0 0 8px; margin-left: 0; } .seg .btn:last-child { border-radius: 0 8px 8px 0; }
+.seg .btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); position: relative; z-index: 1; }
+.row-link { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; padding: 10px 12px; color: inherit; }
+.row-link:hover { text-decoration: none; background: var(--surface-2); }
+.bad-text { color: var(--bad); font-weight: 600; }
+.warn-card { border-color: color-mix(in srgb, var(--warn) 50%, var(--border)); margin-bottom: 16px; }
+.kcard { color: inherit; display: block; } .kcard:hover { text-decoration: none; border-color: var(--accent); }
