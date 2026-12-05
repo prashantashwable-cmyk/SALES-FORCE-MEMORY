@@ -333,3 +333,9 @@ button.ms:hover { background: var(--surface-2); }
 .doc-list li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .doc-list li:last-child { border-bottom: 0; }
 .proof-img { display: block; width: 100%; max-width: 360px; height: 220px; object-fit: contain; background: var(--surface-2, #f3f5f8); border: 1px solid var(--line); border-radius: 8px; image-rendering: auto; }
+.field-list { list-style: none; margin: 0; padding: 0; }
+.field-list li { display: flex; align-items: center; border-top: 1px solid var(--line); }
+.field-list li:first-child { border-top: 0; }
+.field-list li > a { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; color: inherit; text-decoration: none; min-height: 56px; }
+.field-list li > a:hover { background: var(--hover, rgba(0,0,0,.03)); }
+.row > .progress { flex: 1; min-width: 80px; }

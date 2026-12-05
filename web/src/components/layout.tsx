@@ -55,6 +55,8 @@ export function internalNav(can: (...p: string[]) => boolean, counts: { approval
 }
 
 function partnerNav(can: (...p: string[]) => boolean): NavSection[] {
+  // Partner technicians only get the field app; the company portal needs partner_portal.access.
+  if (!can('partner_portal.access')) return [{ title: 'Field work', items: [{ to: '/field', label: 'My work', icon: 'phone' }, { to: '/field/sync', label: 'Sync queue', icon: 'upload' }] }];
   return [{ title: 'Partner portal', items: [
     { to: '/partner', label: 'Overview', icon: 'home' },
     { to: '/partner/projects', label: 'Projects', icon: 'project' },

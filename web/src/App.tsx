@@ -11,6 +11,8 @@ import { PartnerDetailPage, PartnersPage } from './pages/partners';
 import { ProjectDetailPage, ProjectsPage } from './pages/projects';
 import { InvoicesPage, PaymentDetailPage, PaymentsPage } from './pages/finance';
 import { CommissionsPage } from './pages/commissions';
+import { FieldHomePage, FieldProjectPage, FieldSyncPage } from './pages/field';
+import { CustomerHomePage, CustomerProjectPage, CustomerQuotationPage, CustomerTicketPage, CustomerTicketsPage, PartnerCompliancePage, PartnerHomePage, PartnerProjectsPage, PartnerTeamPage } from './pages/portals';
 import { AmcDetailPage, AssetDetailPage, AssetsPage, TicketDetailPage, TicketsPage } from './pages/maintenance';
 
 function NotFound() {
@@ -19,7 +21,7 @@ function NotFound() {
 
 function Home() {
   const { kind, can } = useAuth();
-  if (kind === 'partner') return <Navigate to="/partner" replace />;
+  if (kind === 'partner') return <Navigate to={can('partner_portal.access') ? '/partner' : '/field'} replace />;
   if (kind === 'customer') return <Navigate to="/portal" replace />;
   if (!can('dashboard.view')) return <Navigate to="/field" replace />;
   return <DashboardPage />;
@@ -60,6 +62,21 @@ export function App() {
         <Route path="amc/:id" element={<AmcDetailPage />} />
         <Route path="tickets" element={<TicketsPage />} />
         <Route path="tickets/:id" element={<TicketDetailPage />} />
+        <Route path="field" element={<FieldHomePage />} />
+        <Route path="field/sync" element={<FieldSyncPage />} />
+        <Route path="field/projects/:id" element={<FieldProjectPage />} />
+        <Route path="partner" element={<PartnerHomePage />} />
+        <Route path="partner/projects" element={<PartnerProjectsPage />} />
+        <Route path="partner/projects/:id" element={<ProjectDetailPage base="/partner/projects" />} />
+        <Route path="partner/tickets/:id" element={<TicketDetailPage base="/partner" />} />
+        <Route path="partner/commissions" element={<CommissionsPage portal />} />
+        <Route path="partner/compliance" element={<PartnerCompliancePage />} />
+        <Route path="partner/team" element={<PartnerTeamPage />} />
+        <Route path="portal" element={<CustomerHomePage />} />
+        <Route path="portal/quotations/:id" element={<CustomerQuotationPage />} />
+        <Route path="portal/projects/:id" element={<CustomerProjectPage />} />
+        <Route path="portal/tickets" element={<CustomerTicketsPage />} />
+        <Route path="portal/tickets/:id" element={<CustomerTicketPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

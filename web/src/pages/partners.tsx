@@ -165,7 +165,7 @@ export function PartnerDetailPage() {
   );
 }
 
-function LicenceModal({ partnerId, onClose, onDone }: { partnerId: string; onClose: () => void; onDone: () => void }) {
+export function LicenceModal({ partnerId, onClose, onDone }: { partnerId: string; onClose: () => void; onDone: () => void }) {
   const [doc, setDoc] = useState<{ id: string; title: string } | null>(null);
   const [uploading, setUploading] = useState(false);
   return (
