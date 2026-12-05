@@ -279,11 +279,12 @@ export function registerFinanceRoutes(r: Router) {
       rows(ctx.db, 'SELECT id, number, status, calculated_amount, adjustments_total, calculation_basis FROM commission_entries WHERE payment_id = $1', [id]),
     ]);
     let receipt_url: string | null = null;
+    let receipt_mime: string | null = null;
     if (pay.receipt_file_id) {
       const f = await maybeOne(ctx.db, 'SELECT id, storage_key, filename, mime_type FROM files WHERE id = $1', [pay.receipt_file_id]);
-      if (f) receipt_url = (await import('./documents.js')).signedFileUrl(ctx, f);
+      if (f) { receipt_url = (await import('./documents.js')).signedFileUrl(ctx, f); receipt_mime = f.mime_type; }
     }
-    return { ...pay, verifications, refunds, commissions, receipt_url, can_verify: hasPerm(ctx, 'finance.verify_payment') && pay.recorded_by !== ctx.actor.userId };
+    return { ...pay, verifications, refunds, commissions, receipt_url, receipt_mime, can_verify: hasPerm(ctx, 'finance.verify_payment') && pay.recorded_by !== ctx.actor.userId };
   });
 
   r.post('/api/payments', { perm: 'finance.record_payment', internal: true }, async (ctx, req) => recordPayment(ctx, parse(paymentSchema, req.body), 'finance'));
@@ -443,10 +444,10 @@ export function registerFinanceRoutes(r: Router) {
 
   r.get('/api/finance/summary', { perm: 'finance.view', internal: true }, async (ctx) => {
     const totals = await one(ctx.db, `SELECT
-        COALESCE(sum(amount_due),0) AS billed_total,
-        COALESCE(sum(amount_verified - amount_refunded),0) AS collected,
-        COALESCE(sum(amount_due - amount_verified + amount_refunded) FILTER (WHERE due_date IS NOT NULL AND status NOT IN ('verified','refunded')),0) AS receivable,
-        COALESCE(sum(amount_due - amount_verified + amount_refunded) FILTER (WHERE status = 'overdue'),0) AS overdue
+        COALESCE(sum(m.amount_due),0) AS billed_total,
+        COALESCE(sum(m.amount_verified - m.amount_refunded),0) AS collected,
+        COALESCE(sum(m.amount_due - m.amount_verified + m.amount_refunded) FILTER (WHERE m.due_date IS NOT NULL AND m.status NOT IN ('verified','refunded')),0) AS receivable,
+        COALESCE(sum(m.amount_due - m.amount_verified + m.amount_refunded) FILTER (WHERE m.status = 'overdue'),0) AS overdue
       FROM payment_milestones m JOIN projects p ON p.id = m.project_id WHERE p.status <> 'cancelled'`);
     const pending = await one(ctx.db, `SELECT count(*)::int AS n, COALESCE(sum(amount),0) AS amount FROM payments WHERE status IN ('proof_submitted','under_verification')`);
     const aging = await rows(ctx.db, `SELECT CASE WHEN current_date - due_date <= 0 THEN 'current' WHEN current_date - due_date <= 30 THEN '1-30'

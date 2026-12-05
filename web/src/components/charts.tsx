@@ -19,7 +19,7 @@ function ChartFrame({ title, table, children, legend }: { title?: string; table:
     <div className="chart">
       <div className="row" style={{ marginBottom: 6 }}>
         {title && <h4 style={{ flex: 1 }}>{title}</h4>}
-        <button className="btn ghost sm" onClick={() => setAsTable((v) => !v)} aria-pressed={asTable}>{asTable ? 'Chart' : 'Table'}</button>
+        <button className="btn ghost sm" style={{ marginLeft: "auto" }} title={asTable ? "Show as chart" : "Show the numbers as a table"} onClick={() => setAsTable((v) => !v)} aria-pressed={asTable}>{asTable ? 'Chart' : 'Table'}</button>
       </div>
       {legend}
       {asTable ? (

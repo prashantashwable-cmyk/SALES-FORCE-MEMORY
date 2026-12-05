@@ -7,7 +7,7 @@ import { Card, ErrorBox, Loading, PageHeader } from '../components/ui';
 import { BarList, ColumnChart, LineChart, SegmentBar } from '../components/charts';
 import { Icon } from '../components/icons';
 
-function Kpi({ label: l, value, sub, to, flag }: { label: string; value: ReactNode; sub?: ReactNode; to?: string; flag?: { tone: 'bad' | 'warn' | 'good'; text: string } }) {
+export function Kpi({ label: l, value, sub, to, flag }: { label: string; value: ReactNode; sub?: ReactNode; to?: string; flag?: { tone: 'bad' | 'warn' | 'good'; text: string } }) {
   const body = (
     <>
       <span className="k-label">{l}</span>

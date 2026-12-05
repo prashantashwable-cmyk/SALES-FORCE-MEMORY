@@ -332,3 +332,4 @@ button.ms:hover { background: var(--surface-2); }
 .doc-list { list-style: none; margin: 0; padding: 0; }
 .doc-list li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .doc-list li:last-child { border-bottom: 0; }
+.proof-img { display: block; width: 100%; max-width: 360px; height: 220px; object-fit: contain; background: var(--surface-2, #f3f5f8); border: 1px solid var(--line); border-radius: 8px; image-rendering: auto; }
