@@ -235,6 +235,7 @@ table.t tr:last-child td { border-bottom: 0; }
 .toast { background: var(--text); color: var(--surface); padding: 10px 14px; border-radius: 8px; box-shadow: var(--shadow-lg); font-size: 13.5px; display: flex; gap: 8px; align-items: flex-start; }
 .toast.bad { background: var(--bad); color: #fff; }
 .toast.good { background: var(--good); color: #fff; }
+.toast.warn { background: #8a5a00; color: #fff; }
 
 /* Charts */
 .chart { width: 100%; position: relative; }
@@ -320,3 +321,14 @@ table.t tr:last-child td { border-bottom: 0; }
 .bad-text { color: var(--bad); font-weight: 600; }
 .warn-card { border-color: color-mix(in srgb, var(--warn) 50%, var(--border)); margin-bottom: 16px; }
 .kcard { color: inherit; display: block; } .kcard:hover { text-decoration: none; border-color: var(--accent); }
+button.ms { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--border); cursor: pointer; font: inherit; color: inherit; text-align: left; }
+button.ms:hover { background: var(--surface-2); }
+.ms-wrap.open > button.ms { background: var(--surface-2); }
+.ms-body { padding: 12px 14px 16px 52px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; background: var(--surface-2); }
+.checklist { display: flex; flex-direction: column; gap: 6px; }
+.photo-grid a { color: inherit; font-size: 11px; display: flex; flex-direction: column; gap: 3px; }
+.photo-grid a span { color: var(--text-3); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 720px) { .ms-body { padding-left: 14px; } }
+.doc-list { list-style: none; margin: 0; padding: 0; }
+.doc-list li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.doc-list li:last-child { border-bottom: 0; }

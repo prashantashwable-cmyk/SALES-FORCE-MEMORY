@@ -99,29 +99,26 @@ export function DocumentsPanel({ entityType, entityId, projectId, defaultCategor
     <Card title={title} flush actions={can('documents.upload') && <button className="btn sm" onClick={() => setUpload(true)}><Icon name="upload" />Upload</button>}>
       <ErrorBox error={error} retry={reload} />
       {loading && !data ? <div className="card-b"><Loading /></div> : !data?.rows.length ? <div className="card-b"><Empty title="No documents" /></div> : (
-        <div className="table-wrap"><table className="t">
-          <thead><tr><th>Document</th><th>Category</th><th>Status</th><th>Expires</th><th>Uploaded</th><th /></tr></thead>
-          <tbody>{data.rows.map((d: any) => (
-            <tr key={d.id}>
-              <td><b>{d.title}</b><div className="muted small">{d.number} · {d.filename}{d.version_no > 1 ? ` · v${d.version_no}` : ''}</div></td>
-              <td>{label(d.category)}</td>
-              <td><Pill value={d.expired ? 'expired' : d.status} /></td>
-              <td>{date(d.expires_on)}</td>
-              <td className="small">{d.created_by_name}<div className="muted">{ago(d.created_at)}</div></td>
-              <td className="row" style={{ justifyContent: 'flex-end' }}>
-                {d.file_id && <button className="btn sm" onClick={() => openFile(d.file_id).catch((e) => toast(errorText(e), 'bad'))}>Open</button>}
-                {d.status === 'pending_review' && can('documents.approve') && d.created_by !== me?.user.id && (<>
-                  <ActionButton className="btn sm" action={() => post(`/api/documents/${d.id}/decision`, { decision: 'approved' })} done={() => void reload()}>Approve</ActionButton>
-                  <ActionButton className="btn sm danger" action={async () => {
-                    const comment = window.prompt('Reason for rejecting this document');
-                    if (!comment) throw new Error('A reason is required to reject');
-                    return post(`/api/documents/${d.id}/decision`, { decision: 'rejected', comment });
-                  }} done={() => void reload()}>Reject</ActionButton>
-                </>)}
-              </td>
-            </tr>
-          ))}</tbody>
-        </table></div>
+        <ul className="doc-list">{data.rows.map((d: any) => (
+          <li key={d.id}>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <b>{d.title}</b> <Pill value={d.expired ? 'expired' : d.status} />
+              <div className="muted small">{label(d.category)} · {d.filename}{d.version_no > 1 ? ` · v${d.version_no}` : ''}{d.expires_on ? ` · expires ${date(d.expires_on)}` : ''}</div>
+              <div className="muted small">{d.number} · {d.created_by_name} · {ago(d.created_at)}</div>
+            </div>
+            <div className="row wrap" style={{ justifyContent: 'flex-end' }}>
+              {d.file_id && <button className="btn sm" onClick={() => openFile(d.file_id).catch((e) => toast(errorText(e), 'bad'))}>Open</button>}
+              {d.status === 'pending_review' && can('documents.approve') && d.created_by !== me?.user.id && (<>
+                <ActionButton className="btn sm" action={() => post(`/api/documents/${d.id}/decision`, { decision: 'approved' })} done={() => void reload()}>Approve</ActionButton>
+                <ActionButton className="btn sm danger" action={async () => {
+                  const comment = window.prompt('Reason for rejecting this document');
+                  if (!comment) throw new Error('A reason is required to reject');
+                  return post(`/api/documents/${d.id}/decision`, { decision: 'rejected', comment });
+                }} done={() => void reload()}>Reject</ActionButton>
+              </>)}
+            </div>
+          </li>
+        ))}</ul>
       )}
       {upload && <UploadDocumentModal entityType={entityType} entityId={entityId} defaultCategory={defaultCategory} onClose={() => setUpload(false)} onDone={() => void reload()} />}
     </Card>
@@ -129,7 +126,7 @@ export function DocumentsPanel({ entityType, entityId, projectId, defaultCategor
 }
 
 export function UploadDocumentModal({ entityType, entityId, defaultCategory, onClose, onDone, categories }: {
-  entityType?: string; entityId?: string; defaultCategory: string; onClose: () => void; onDone: () => void; categories?: readonly string[];
+  entityType?: string; entityId?: string; defaultCategory: string; onClose: () => void; onDone: (doc: any) => void; categories?: readonly string[];
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   return (
@@ -176,8 +173,13 @@ export function AuditPanel({ entityType, entityId }: { entityType: string; entit
 /** Horizontal stage path, used for lead, opportunity and project stages. */
 export function StagePath({ stages, current, bad }: { stages: { key: string; name: string }[]; current: string; bad?: boolean }) {
   const idx = stages.findIndex((s) => s.key === current);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current, cur = el?.children[idx] as HTMLElement | undefined;
+    if (el && cur) el.scrollLeft = Math.max(0, cur.offsetLeft - el.offsetLeft - el.clientWidth / 2 + cur.clientWidth / 2);
+  }, [idx, stages.length]);
   return (
-    <div className="path" role="list" aria-label="Stage">
+    <div className="path" role="list" aria-label="Stage" ref={ref}>
       {stages.map((s, i) => (
         <div key={s.key} role="listitem" aria-current={i === idx ? 'step' : undefined} className={i === idx ? (bad ? 'bad' : 'current') : i < idx ? 'done' : ''}>{s.name}</div>
       ))}

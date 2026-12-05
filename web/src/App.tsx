@@ -7,6 +7,8 @@ import { DashboardPage } from './pages/Dashboard';
 import { CustomerDetailPage, CustomersPage, LeadDetailPage, LeadsPage, OpportunitiesPage, OpportunityDetailPage, TasksPage } from './pages/sales';
 import { QuotationDetailPage, QuotationEditorPage, QuotationsPage } from './pages/quotations';
 import { ApprovalDetailPage, ApprovalsPage } from './pages/approvals';
+import { PartnerDetailPage, PartnersPage } from './pages/partners';
+import { ProjectDetailPage, ProjectsPage } from './pages/projects';
 
 function NotFound() {
   return <><PageHeader title="Page not found" /><Empty title="There is nothing at this address.">Check the link, or use the navigation on the left.</Empty></>;
@@ -42,6 +44,10 @@ export function App() {
         <Route path="quotations/new" element={<QuotationEditorPage />} />
         <Route path="quotations/:id" element={<QuotationDetailPage />} />
         <Route path="quotations/:id/edit" element={<QuotationEditorPage />} />
+        <Route path="partners" element={<PartnersPage />} />
+        <Route path="partners/:id" element={<PartnerDetailPage />} />
+        <Route path="projects" element={<ProjectsPage />} />
+        <Route path="projects/:id" element={<ProjectDetailPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

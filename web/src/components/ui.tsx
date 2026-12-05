@@ -6,11 +6,11 @@ import { useDebounced } from '../lib/hooks';
 import { Icon } from './icons';
 
 /* ------------------------------------------------------------------ Toasts */
-type Toast = { id: number; text: string; tone?: 'good' | 'bad' };
-const ToastCtx = createContext<(text: string, tone?: 'good' | 'bad') => void>(() => {});
+type Toast = { id: number; text: string; tone?: 'good' | 'bad' | 'warn' };
+const ToastCtx = createContext<(text: string, tone?: 'good' | 'bad' | 'warn') => void>(() => {});
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [list, setList] = useState<Toast[]>([]);
-  const push = useCallback((text: string, tone?: 'good' | 'bad') => {
+  const push = useCallback((text: string, tone?: 'good' | 'bad' | 'warn') => {
     const id = Date.now() + Math.random();
     setList((l) => [...l, { id, text, tone }]);
     setTimeout(() => setList((l) => l.filter((t) => t.id !== id)), tone === 'bad' ? 8000 : 4000);
