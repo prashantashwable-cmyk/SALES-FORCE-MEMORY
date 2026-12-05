@@ -105,15 +105,22 @@ async function sweepPayments(ctx: Ctx) {
 }
 
 async function sweepAmc(ctx: Ctx) {
-  const reminderDays = await getSetting<number>(ctx.db, ctx.actor.orgId, 'amc.renewal_reminder_days');
-  const due = await rows(ctx.db, `UPDATE amc_contracts SET renewal_reminder_sent_at = now() WHERE status = 'active' AND renewal_reminder_sent_at IS NULL
-    AND end_date <= current_date + $1::int AND NOT EXISTS (SELECT 1 FROM amc_contracts r WHERE r.renewed_from = amc_contracts.id AND r.status <> 'cancelled')
-    RETURNING id, number, customer_id, end_date`, [reminderDays]);
-  const managers = due.length ? await usersWithPermission(ctx, 'maintenance.manage') : [];
-  for (const m of due) {
-    await emit(ctx, 'amc.renewal_due', 'amc_contract', m.id, { number: m.number, end_date: m.end_date });
+  // Reminders at each configured threshold (e.g. 60, 30, 7 days before expiry), each sent once.
+  const cfg = await getSetting<number[] | number>(ctx.db, ctx.actor.orgId, 'amc.renewal_reminder_days');
+  const thresholds = (Array.isArray(cfg) ? cfg : [cfg]).map(Number).filter((n) => n > 0).sort((a, b) => b - a);
+  const candidates = await rows(ctx.db, `SELECT id, number, customer_id, end_date, end_date - current_date AS days_left FROM amc_contracts m WHERE status = 'active'
+    AND end_date - current_date <= $1::int AND NOT EXISTS (SELECT 1 FROM amc_contracts r WHERE r.renewed_from = m.id AND r.status <> 'cancelled')`, [thresholds[0] ?? 0]);
+  const managers = candidates.length ? await usersWithPermission(ctx, 'maintenance.manage') : [];
+  const due: any[] = [];
+  for (const m of candidates) {
+    const threshold = [...thresholds].reverse().find((t) => Number(m.days_left) <= t) ?? thresholds[0];
+    due.push(m);
+    await emit(ctx, 'amc.renewal_due', 'amc_contract', m.id, { number: m.number, end_date: m.end_date, threshold_days: threshold });
     const cust = await rows(ctx.db, `SELECT id FROM users WHERE customer_id = $1 AND status = 'active'`, [m.customer_id]);
-    await notify(ctx, [...managers, ...cust.map((c) => c.id)], 'amc.renewal_due', `AMC ${m.number} expires on ${m.end_date}`, { entityType: 'amc_contract', entityId: m.id, dedupeKey: `amcr:${m.id}` });
+    // dedupe per contract and threshold: notify() ignores repeats of the same key
+    await notify(ctx, [...managers, ...cust.map((c) => c.id)], 'amc.renewal_due', `AMC ${m.number} expires on ${m.end_date} (${m.days_left} days)`,
+      { entityType: 'amc_contract', entityId: m.id, dedupeKey: `amcr:${m.id}:${threshold}` });
+    await ctx.db.query('UPDATE amc_contracts SET renewal_reminder_sent_at = now() WHERE id = $1', [m.id]);
   }
   const expired = await rows(ctx.db, `UPDATE amc_contracts SET status = 'expired' WHERE status = 'active' AND end_date < current_date RETURNING id, number`);
   for (const m of expired) await emit(ctx, 'amc.expired', 'amc_contract', m.id, { number: m.number });

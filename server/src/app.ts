@@ -117,10 +117,15 @@ export async function buildApp(opts: { logger?: boolean } = {}): Promise<Fastify
 
   // Serve the built web app (SPA) when present.
   if (existsSync(config.webDistDir)) {
-    await app.register(fastifyStatic, { root: config.webDistDir, prefix: '/', wildcard: false });
+    // wildcard routing resolves files at request time, so a rebuilt dist is served without a restart.
+    await app.register(fastifyStatic, { root: config.webDistDir, prefix: '/' });
     app.setNotFoundHandler((req, reply) => {
-      if (req.url.startsWith('/api/')) return reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
-      return reply.sendFile('index.html');
+      const path = req.url.split('?')[0];
+      // API routes and missing static files (anything with an extension) get a real 404, never the SPA shell.
+      if (path.startsWith('/api/') || /\.[a-z0-9]+$/i.test(path)) {
+        return reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'Route not found' } });
+      }
+      return reply.header('cache-control', 'no-cache').sendFile('index.html');
     });
   }
   return app;

@@ -74,7 +74,7 @@ export interface LifecycleOptions {
   password: string;
   /** Unique suffix so several lifecycles can run in one organization. */
   tag: string;
-  customer: { name: string; mobile: string; email: string; city: string; state: string; building: string };
+  customer: { name: string; mobile: string; email: string; city: string; state: string; building: string; lat?: number; lng?: number };
   liftCount?: number;
   /** Partner reused across runs (created on first run). */
   partnerId?: string | null;
@@ -187,7 +187,7 @@ export async function runLifecycle(app: FastifyInstance, base: Pick<LifecycleUse
   const lead = await u.salesExec.post('/api/leads', {
     customer_name: o.customer.name, mobile: o.customer.mobile, email: o.customer.email, customer_category: 'builder', source_id: sourceId,
     property_type: 'residential', site_address: `${o.customer.building}, Plot 12, Sector 5`, city: o.customer.city, state: o.customer.state, pin_code: '400703',
-    latitude: 19.076, longitude: 72.8777, building_name: o.customer.building, builder_name: o.customer.name, floors: 10, lift_application: 'passenger',
+    latitude: o.customer.lat ?? 19.076, longitude: o.customer.lng ?? 72.8777, building_name: o.customer.building, builder_name: o.customer.name, floors: 10, lift_application: 'passenger',
     lift_type: 'passenger', estimated_budget: 2800000, requirements: `${o.liftCount ?? 1} passenger lift(s), 8 persons, MRL`, expected_timeline: '4 months',
     owner_id: me.user?.id ?? me.id, priority: 'high', next_follow_up_at: daysFromNow(1),
   });
