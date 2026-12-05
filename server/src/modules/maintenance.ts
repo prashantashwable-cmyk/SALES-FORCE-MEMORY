@@ -133,12 +133,12 @@ export async function createTicket(ctx: Ctx, input: z.infer<typeof ticketSchema>
   return elevated(ctx, (e) => one(e.db, 'SELECT * FROM service_tickets WHERE id = $1', [id]));
 }
 
-async function changeTicketStatus(ctx: Ctx, id: string, status: string, input: { resolution?: string | null; note?: string | null }) {
+async function changeTicketStatus(ctx: Ctx, id: string, status: string, input: { resolution?: string | null; note?: string | null; confirmedByCustomer?: boolean }) {
   const t = await lockOr404<any>(ctx, 'service_tickets', id, 'Ticket');
   if (!(TICKET_FLOW[t.status] ?? []).includes(status)) throw conflict(`Cannot move ticket from ${t.status} to ${status}`);
   if (status === 'resolved' && !input.resolution) throw badRequest('Resolution details are required');
   if (status === 'reopened' && !input.note) throw badRequest('A reason is required to reopen');
-  if (status === 'closed' && t.status === 'resolved' && !hasPerm(ctx, 'tickets.manage')) throw forbidden('Only the service manager can close without customer confirmation');
+  if (status === 'closed' && t.status === 'resolved' && !input.confirmedByCustomer && !hasPerm(ctx, 'tickets.manage')) throw forbidden('Only the service manager can close without customer confirmation');
   const sets = ['status = $2'];
   if (status === 'acknowledged' || (!t.acknowledged_at && status !== 'reopened')) sets.push('acknowledged_at = COALESCE(acknowledged_at, now())');
   if (status === 'resolved') sets.push('resolved_at = now()', 'resolution = $3');
@@ -365,7 +365,7 @@ export function registerMaintenanceRoutes(r: Router) {
     await elevated(ctx, async (e) => {
       if (b.action === 'confirm') {
         if (!['resolved', 'customer_confirmation'].includes(t.status)) throw conflict('Ticket is not awaiting confirmation');
-        await changeTicketStatus(e, id, 'closed', { note: b.comment ?? 'Confirmed by customer' });
+        await changeTicketStatus(e, id, 'closed', { note: b.comment ?? 'Confirmed by customer', confirmedByCustomer: true });
         if (b.rating) await e.db.query('UPDATE service_tickets SET customer_rating = $2 WHERE id = $1', [id, b.rating]);
       } else {
         await changeTicketStatus(e, id, 'reopened', { note: b.comment || 'Customer reports the issue persists' });

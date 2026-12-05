@@ -16,13 +16,8 @@ let adminPool: pg.Pool | null = null;
 /** Runtime pool: every connection switches to the RLS-bound application role. */
 export function getAppPool(): pg.Pool {
   if (!appPool) {
-    appPool = new pg.Pool({ connectionString: config.databaseUrl, max: 20 });
-    appPool.on('connect', (client) => {
-      client.query(`SET ROLE ${pg.escapeIdentifier(config.appRole)}`).catch((err) => {
-        // eslint-disable-next-line no-console
-        console.error('Failed to SET ROLE for application connection', err);
-      });
-    });
+    // The role is applied as a session parameter at connect time, before any query can run.
+    appPool = new pg.Pool({ connectionString: config.databaseUrl, max: 20, options: `-c role=${config.appRole}` });
   }
   return appPool;
 }

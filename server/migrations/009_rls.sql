@@ -100,17 +100,22 @@ END $$;
 CREATE OR REPLACE FUNCTION partner_self_edit_guard() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF app_partner() IS NULL THEN RETURN NEW; END IF;
-  IF TG_TABLE_NAME = 'partners' AND (NEW.stage, NEW.tier, NEW.compliance_status, NEW.agreement_status, NEW.performance_score,
-       NEW.approved_by, NEW.max_active_projects, NEW.legal_name, NEW.gstin, NEW.registration_no)
-     IS DISTINCT FROM (OLD.stage, OLD.tier, OLD.compliance_status, OLD.agreement_status, OLD.performance_score,
-       OLD.approved_by, OLD.max_active_projects, OLD.legal_name, OLD.gstin, OLD.registration_no) THEN
-    RAISE EXCEPTION 'IMMUTABLE_RECORD: partner status, tier, compliance and legal identity are controlled by AIEC';
-  END IF;
-  IF TG_TABLE_NAME = 'partner_licences' AND (NEW.verification_status <> 'pending' OR NEW.verified_by IS NOT NULL) THEN
-    RAISE EXCEPTION 'IMMUTABLE_RECORD: partners cannot verify their own licences';
-  END IF;
-  IF TG_TABLE_NAME = 'partner_licences' AND TG_OP = 'UPDATE' AND OLD.verification_status = 'verified' THEN
-    RAISE EXCEPTION 'IMMUTABLE_RECORD: verified licences cannot be edited by the partner';
+  IF TG_TABLE_NAME = 'partners' THEN
+    IF (NEW.stage, NEW.tier, NEW.compliance_status, NEW.agreement_status, NEW.performance_score,
+        NEW.approved_by, NEW.max_active_projects, NEW.legal_name, NEW.gstin, NEW.registration_no)
+       IS DISTINCT FROM (OLD.stage, OLD.tier, OLD.compliance_status, OLD.agreement_status, OLD.performance_score,
+        OLD.approved_by, OLD.max_active_projects, OLD.legal_name, OLD.gstin, OLD.registration_no) THEN
+      RAISE EXCEPTION 'IMMUTABLE_RECORD: partner status, tier, compliance and legal identity are controlled by AIEC';
+    END IF;
+  ELSIF TG_TABLE_NAME = 'partner_licences' THEN
+    IF NEW.verification_status <> 'pending' OR NEW.verified_by IS NOT NULL THEN
+      RAISE EXCEPTION 'IMMUTABLE_RECORD: partners cannot verify their own licences';
+    END IF;
+    IF TG_OP = 'UPDATE' THEN
+      IF OLD.verification_status = 'verified' THEN
+        RAISE EXCEPTION 'IMMUTABLE_RECORD: verified licences cannot be edited by the partner';
+      END IF;
+    END IF;
   END IF;
   RETURN NEW;
 END $$;

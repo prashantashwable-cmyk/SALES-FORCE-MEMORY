@@ -87,6 +87,7 @@ export async function buildApp(opts: { logger?: boolean } = {}): Promise<Fastify
       return reply.status(e.statusCode).send({ error: { code: e.code ?? 'REQUEST_ERROR', message: e.message } });
     }
     req.log.error({ err }, 'Unhandled error');
+    if (opts.logger === false && process.env.AIEC_LOG_ERRORS !== '0') console.error(`[500] ${req.method} ${req.url}`, err);
     return reply.status(500).send({ error: { code: 'INTERNAL', message: 'An unexpected error occurred. It has been logged.' } });
   });
 

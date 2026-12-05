@@ -8,5 +8,6 @@ export default defineConfig({
     hookTimeout: 120000,
     fileParallelism: false,
     pool: 'forks',
+    env: { LOGIN_RATE_LIMIT_PER_MINUTE: '10000', RATE_LIMIT_PER_MINUTE: '100000', STORAGE_DIR: './storage-test', JOBS_ENABLED: 'false' },
   },
 });

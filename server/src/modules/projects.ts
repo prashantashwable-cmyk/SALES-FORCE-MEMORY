@@ -221,7 +221,7 @@ export function computeRisk(input: { overdueMilestones: number; daysLate: number
 export async function getProjectDetail(ctx: Ctx, id: string) {
   const p = await maybeOne<any>(ctx.db, `SELECT p.*, c.name AS customer_name, c.phone AS customer_phone, c.email AS customer_email, pm.name AS project_manager_name,
       pa.legal_name AS partner_name, pa.number AS partner_number, q.number AS quotation_number, o.number AS opportunity_number
-    FROM projects p JOIN customers c ON c.id = p.customer_id LEFT JOIN users pm ON pm.id = p.project_manager_id
+    FROM projects p LEFT JOIN customers c ON c.id = p.customer_id LEFT JOIN users pm ON pm.id = p.project_manager_id
     LEFT JOIN partners pa ON pa.id = p.partner_id LEFT JOIN quotations q ON q.id = p.quotation_id LEFT JOIN opportunities o ON o.id = p.opportunity_id
     WHERE p.id = $1`, [id]);
   if (!p) throw notFound('Project');
