@@ -179,6 +179,10 @@ export const DEFAULT_SETTINGS: Record<string, { value: unknown; description: str
     },
     description: 'Service ticket response / resolution targets by severity',
   },
+  'service.ticket_categories': {
+    value: ['door', 'breakdown', 'noise_vibration', 'leveling', 'electrical', 'controller', 'emergency_alarm', 'trapped_passenger', 'cabin', 'other'],
+    description: 'Complaint categories offered when a service ticket is raised',
+  },
   'security.max_failed_logins': { value: 5, description: 'Failed logins before temporary lockout' },
   'security.lockout_minutes': { value: 15, description: 'Lockout duration' },
   'documents.expiry_notice_days': { value: 30, description: 'Notify document owners this many days before document expiry' },

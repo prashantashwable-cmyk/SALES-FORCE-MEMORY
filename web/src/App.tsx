@@ -11,6 +11,7 @@ import { PartnerDetailPage, PartnersPage } from './pages/partners';
 import { ProjectDetailPage, ProjectsPage } from './pages/projects';
 import { InvoicesPage, PaymentDetailPage, PaymentsPage } from './pages/finance';
 import { CommissionsPage } from './pages/commissions';
+import { AmcDetailPage, AssetDetailPage, AssetsPage, TicketDetailPage, TicketsPage } from './pages/maintenance';
 
 function NotFound() {
   return <><PageHeader title="Page not found" /><Empty title="There is nothing at this address.">Check the link, or use the navigation on the left.</Empty></>;
@@ -54,6 +55,11 @@ export function App() {
         <Route path="payments/:id" element={<PaymentDetailPage />} />
         <Route path="invoices" element={<InvoicesPage />} />
         <Route path="commissions" element={<CommissionsPage />} />
+        <Route path="assets" element={<AssetsPage />} />
+        <Route path="assets/:id" element={<AssetDetailPage />} />
+        <Route path="amc/:id" element={<AmcDetailPage />} />
+        <Route path="tickets" element={<TicketsPage />} />
+        <Route path="tickets/:id" element={<TicketDetailPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

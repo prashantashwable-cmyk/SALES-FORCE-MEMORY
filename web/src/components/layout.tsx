@@ -73,10 +73,11 @@ function customerNav(): NavSection[] {
 }
 
 /* ------------------------------------------------------------------ Global search */
-const SEARCH_ROUTES: Record<string, (id: string) => string> = {
+const SEARCH_ROUTES: Record<string, (id: string, title: string) => string> = {
   lead: (id) => `/leads/${id}`, customer: (id) => `/customers/${id}`, opportunity: (id) => `/opportunities/${id}`,
   quotation: (id) => `/quotations/${id}`, partner: (id) => `/partners/${id}`, project: (id) => `/projects/${id}`,
-  asset: (id) => `/assets/${id}`, ticket: (id) => `/tickets/${id}`, payment: (id) => `/payments/${id}`, invoice: (id) => `/invoices/${id}`,
+  asset: (id) => `/assets/${id}`, service_ticket: (id) => `/tickets/${id}`, payment: (id) => `/payments/${id}`, amc_contract: (id) => `/amc/${id}`,
+  invoice: (_id, title) => `/invoices?q=${encodeURIComponent(title.split(' ')[0])}`, document: (_id, title) => `/documents?q=${encodeURIComponent(title)}`,
 };
 
 function GlobalSearch() {
@@ -102,7 +103,7 @@ function GlobalSearch() {
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', key); };
   }, []);
   const flat = res ? Object.entries(res.groups).flatMap(([type, list]) => list.map((r) => ({ ...r, type }))) : [];
-  const go = (r: any) => { const to = SEARCH_ROUTES[r.type]?.(r.id); if (to) { navigate(to); setOpen(false); setQ(''); } };
+  const go = (r: any) => { const to = SEARCH_ROUTES[r.type]?.(r.id, r.title ?? ''); if (to) { navigate(to); setOpen(false); setQ(''); } };
   return (
     <div className="search" ref={box}>
       <Icon name="search" />
@@ -124,7 +125,7 @@ function GlobalSearch() {
               {list.map((r) => {
                 const idx = flat.findIndex((f) => f.id === r.id && f.type === type);
                 return (
-                  <a key={r.id} href={SEARCH_ROUTES[type]?.(r.id)} className={idx === sel ? 'sel' : ''} onClick={(e) => { e.preventDefault(); go({ ...r, type }); }}>
+                  <a key={r.id} href={SEARCH_ROUTES[type]?.(r.id, r.title ?? '')} className={idx === sel ? 'sel' : ''} onClick={(e) => { e.preventDefault(); go({ ...r, type }); }}>
                     {r.label ?? r.title ?? r.name}<small>{r.sub ?? r.subtitle ?? ''}</small>
                   </a>
                 );

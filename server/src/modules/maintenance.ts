@@ -157,6 +157,16 @@ async function changeTicketStatus(ctx: Ctx, id: string, status: string, input: {
 }
 
 export function registerMaintenanceRoutes(r: Router) {
+  // Lookups for assignment screens: people who can work tickets, service partners and complaint categories.
+  r.get('/api/maintenance-meta', { perm: ['maintenance.view', 'tickets.work', 'tickets.create', 'portal.customer'] }, async (ctx) => {
+    const categories = await getSetting<string[]>(ctx.db, ctx.actor.orgId, 'service.ticket_categories');
+    if (ctx.actor.customerId) return { categories, technicians: [], partners: [] };
+    const technicians = await rows(ctx.db, `SELECT DISTINCT u.id, u.name, u.partner_id, pa.legal_name AS partner_name FROM users u JOIN user_roles ur ON ur.user_id = u.id
+        JOIN role_permissions rp ON rp.role_id = ur.role_id LEFT JOIN partners pa ON pa.id = u.partner_id
+      WHERE rp.permission_key = 'tickets.work' AND u.status = 'active' AND u.customer_id IS NULL AND ($1::uuid IS NULL OR u.partner_id = $1) ORDER BY u.name`, [ctx.actor.partnerId ?? null]);
+    const partners = ctx.actor.partnerId ? [] : await rows(ctx.db, `SELECT id, legal_name FROM partners WHERE stage = 'active' ORDER BY legal_name`);
+    return { categories, technicians, partners };
+  });
   // Assets -----------------------------------------------------------------------
   r.get('/api/assets', { perm: 'maintenance.view' }, async (ctx, req) => runList(ctx, {
     from: 'assets a JOIN customers c ON c.id = a.customer_id LEFT JOIN projects p ON p.id = a.project_id LEFT JOIN partners pa ON pa.id = a.service_partner_id',
