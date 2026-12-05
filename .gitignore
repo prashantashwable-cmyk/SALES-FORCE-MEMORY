@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+storage/
+coverage/
+*.log
+web/dist/
+test-results/
+playwright-report/
